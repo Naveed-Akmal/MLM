@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexMatrix Pro | Enterprise 10×10 Matrix Direct Selling Platform</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#060913',
+              900: '#0B101E',
+              850: '#10172A',
+              800: '#161F36',
+              700: '#222E4D',
+            },
+            emeraldPro: {
+              400: '#34D399',
+              500: '#10B981',
+              600: '#059669',
+            },
+            goldPro: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(16, 185, 129, 0.6);
+    }
+    .glass-card {
+      background: rgba(16, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    html:not(.dark) .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.07);
+    }
+    .hero-grid {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(16, 185, 129, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.06) 1px, transparent 1px);
+    }
+    .node-connector {
+      position: relative;
+    }
+    .node-connector::before {
+      content: '';
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      width: 2px;
+      height: 14px;
+      background: rgba(16, 185, 129, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Global Role & Mode Switcher Bar (Lovable-style Sandbox / Platform Switcher) -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-white/10 bg-white/90 dark:bg-obsidian-900/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('public')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white font-bold">
+          <i data-lucide="network" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold tracking-tight text-base sm:text-lg">NexMatrix</span>
+            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-semibold">10×10 Pro</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Verified Direct-Selling & Spillover Engine</p>
+        </div>
+      </div>
+
+      <!-- Center View Switcher Pills -->
+      <nav class="flex items-center bg-slate-100 dark:bg-obsidian-850 p-1 rounded-xl border border-slate-200 dark:border-white/10">
+        <button id="btn-view-public" onclick="switchView('public')" class="view-tab flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all">
+          <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+          <span>Public Site</span>
+        </button>
+        <button id="btn-view-member" onclick="switchView('member')" class="view-tab flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all">
+          <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+          <span>Member Panel</span>
+        </button>
+        <button id="btn-view-admin" onclick="switchView('admin')" class="view-tab flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span>Admin Panel</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2">
+        <button onclick="resetDemoData()" title="Reset Demo Data" class="p-2 rounded-xl text-slate-500 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition" aria-label="Reset Demo Data">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+        <button onclick="toggleTheme()" title="Toggle Light/Dark Theme" class="p-2 rounded-xl text-slate-500 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition" aria-label="Toggle Theme">
+          <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+        <button id="header-auth-btn" onclick="handleHeaderAuthClick()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition">
+          <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+          <span id="header-auth-label">Member Login</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 1. PUBLIC WEBSITE & INTERFACE                                         -->
+  <!-- ===================================================================== -->
+  <main id="view-public" class="flex-1">
+    <!-- Sub-Navigation for Public Pages -->
+    <div class="border-b border-slate-200/60 dark:border-white/5 bg-white/50 dark:bg-obsidian-900/40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-4 sm:gap-6 font-medium text-slate-600 dark:text-slate-300">
+          <a href="#pub-hero" class="hover:text-emerald-500 transition">Home</a>
+          <a href="#pub-about" class="hover:text-emerald-500 transition">10×10 Architecture</a>
+          <a href="#pub-products" class="hover:text-emerald-500 transition">Products & Packages</a>
+          <a href="#pub-calculator" class="hover:text-emerald-500 transition">Commission Simulator</a>
+          <a href="#pub-contact" class="hover:text-emerald-500 transition">Compliance & Contact</a>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-mono">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Active Network: <strong id="pub-live-members">0</strong> Verified Distributors
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="pub-hero" class="relative hero-grid py-16 sm:py-24 overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>100% Verified Product-Sales Driven • Automated 10×10 Spillover</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+              Next-Generation <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-400">10×10 Matrix</span> Direct Selling Ecosystem
+            </h1>
+            <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+              Built for transparent network commerce. Every commission is triggered strictly by verified product & service sales—powered by fair 10-wide × 10-deep automated spillover placement, instant wallet ledgers, and auditable payouts.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button onclick="openAuthModal('register')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-sm shadow-xl shadow-emerald-600/25 flex items-center gap-2 transition">
+                <span>Create Member Account</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+              <button onclick="switchView('member')" class="px-5 py-3.5 rounded-xl glass-card hover:border-emerald-500/40 font-semibold text-sm flex items-center gap-2 transition">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 text-emerald-500"></i>
+                <span>User Panel Login</span>
+              </button>
+              <button onclick="switchView('admin')" class="px-5 py-3.5 rounded-xl glass-card hover:border-amber-500/40 font-semibold text-sm flex items-center gap-2 transition">
+                <i data-lucide="shield" class="w-4 h-4 text-amber-500"></i>
+                <span>Admin Portal</span>
+              </button>
+            </div>
+
+            <!-- Trust Metrics -->
+            <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-200 dark:border-white/10">
+              <div>
+                <div class="text-xl sm:text-2xl font-extrabold font-mono text-emerald-500">10 × 10</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">Forced Spillover Matrix</div>
+              </div>
+              <div>
+                <div class="text-xl sm:text-2xl font-extrabold font-mono text-amber-400">100%</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">Verified Sales Tied</div>
+              </div>
+              <div>
+                <div class="text-xl sm:text-2xl font-extrabold font-mono text-sky-400">T+0</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">Instant Ledger Credit</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Live Matrix Preview Card -->
+          <div class="lg:col-span-5">
+            <div class="glass-card rounded-2xl p-6 space-y-5 relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-mono uppercase tracking-wider text-emerald-500">Live Matrix Telemetry</span>
+                  <h3 class="text-lg font-bold">10×10 Spillover Structure</h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono text-xs font-semibold">BFS Auto-Fill</span>
+              </div>
+
+              <!-- Mini Visual Matrix Diagram -->
+              <div class="p-4 rounded-xl bg-slate-900/60 border border-white/5 space-y-4">
+                <div class="flex flex-col items-center">
+                  <div class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-500/40 text-xs font-mono font-semibold text-emerald-300 flex items-center gap-2">
+                    <i data-lucide="crown" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span>ROOT: MLM-10001 (You / Sponsor)</span>
+                  </div>
+                  <div class="h-4 w-0.5 bg-emerald-500/40"></div>
+                  <div class="text-[11px] text-slate-400 mb-2">Level 1 Capacity: 10 Direct / Spillover Slots</div>
+                  <div class="grid grid-cols-5 gap-1.5 w-full">
+                    <div class="p-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-center text-[10px] font-mono text-emerald-300">Pos 1</div>
+                    <div class="p-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-center text-[10px] font-mono text-emerald-300">Pos 2</div>
+                    <div class="p-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-center text-[10px] font-mono text-emerald-300">Pos 3</div>
+                    <div class="p-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-center text-[10px] font-mono text-amber-300">Spill 4</div>
+                    <div class="p-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-center text-[10px] font-mono text-amber-300">Spill 5</div>
+                    <div class="p-1.5 rounded-lg bg-slate-800 border border-white/10 text-center text-[10px] font-mono text-slate-400">Open 6</div>
+                    <div class="p-1.5 rounded-lg bg-slate-800 border border-white/10 text-center text-[10px] font-mono text-slate-400">Open 7</div>
+                    <div class="p-1.5 rounded-lg bg-slate-800 border border-white/10 text-center text-[10px] font-mono text-slate-400">Open 8</div>
+                    <div class="p-1.5 rounded-lg bg-slate-800 border border-white/10 text-center text-[10px] font-mono text-slate-400">Open 9</div>
+                    <div class="p-1.5 rounded-lg bg-slate-800 border border-white/10 text-center text-[10px] font-mono text-slate-400">Open 10</div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-white/5">
+                  <span>Levels 2 – 10 Depth</span>
+                  <span class="font-mono text-emerald-400">100 → 10B Positions</span>
+                </div>
+              </div>
+
+              <div class="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                  <span>Breadth-First Spillover automatically fills open slots left-to-right.</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                  <span>Zero recruitment-only payouts; commissions unlock upon verified sale.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About & Core Architecture -->
+    <section id="pub-about" class="py-16 border-t border-slate-200/70 dark:border-white/5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="text-xs font-mono uppercase tracking-widest text-emerald-500 font-semibold">Enterprise Architecture</span>
+          <h2 class="text-2xl sm:text-3xl font-bold mt-2">Built on Compliance, Precision & Transparency</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">Every module from member onboarding to 10-level spillover accounting is engineered for real-time auditability.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-6 space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+              <i data-lucide="git-fork" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-base">10×10 Spillover Engine</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Each node supports 10 front-line positions across 10 vertical levels. Excess direct referrals automatically spill over into the next available sub-node under your sponsor tree.
+            </p>
+          </div>
+          <div class="glass-card rounded-2xl p-6 space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+              <i data-lucide="badge-dollar-sign" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-base">Verified Sales Commissions</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Commissions distribute across 10 upline levels only after an order passes payment verification. Supports automated refund & cancellation clawback adjustments.
+            </p>
+          </div>
+          <div class="glass-card rounded-2xl p-6 space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center">
+              <i data-lucide="shield-alert" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-base">Immutable Audit & Wallet Ledger</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Double-entry wallet ledger tracks every commission credit, withdrawal request, payout approval, and administrative rule change with timestamped logs.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Products & Services Catalog -->
+    <section id="pub-products" class="py-16 bg-slate-100/70 dark:bg-obsidian-900/50 border-t border-slate-200/70 dark:border-white/5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-emerald-500 font-semibold">Verified Commerce Catalog</span>
+            <h2 class="text-2xl sm:text-3xl font-bold mt-1">Products & Starter Packages</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Purchase any product to generate Business Volume (BV) and trigger 10-level upline commissions.</p>
+          </div>
+          <button onclick="openAuthModal('register')" class="text-xs font-semibold text-emerald-500 hover:text-emerald-400 flex items-center gap-1">
+            <span>Enroll with Product Package</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="public-products-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Dynamically populated from state -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 10x10 Commission Simulator -->
+    <section id="pub-calculator" class="py-16 border-t border-slate-200/70 dark:border-white/5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="glass-card rounded-3xl p-6 sm:p-10">
+          <div class="grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-5 space-y-5">
+              <span class="text-xs font-mono uppercase tracking-widest text-amber-400 font-semibold">Compensation Estimator</span>
+              <h2 class="text-2xl sm:text-3xl font-bold">10×10 Matrix Earnings Simulator</h2>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                Adjust average active team duplication per member and average verified product sale value to preview potential 10-level commission payouts.
+              </p>
+
+              <div class="space-y-4 pt-2">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span>Avg. Active Recruits per Member (1–10)</span>
+                    <span id="calc-width-val" class="font-mono text-emerald-500">3</span>
+                  </div>
+                  <input id="calc-width" type="range" min="1" max="10" value="3" oninput="updatePublicCalculator()" class="w-full accent-emerald-500 cursor-pointer" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span>Active Matrix Depth (Levels 1–10)</span>
+                    <span id="calc-depth-val" class="font-mono text-emerald-500">5 Levels</span>
+                  </div>
+                  <input id="calc-depth" type="range" min="1" max="10" value="5" oninput="updatePublicCalculator()" class="w-full accent-emerald-500 cursor-pointer" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span>Avg. Verified Product Order ($)</span>
+                    <span id="calc-order-val" class="font-mono text-amber-400">$150</span>
+                  </div>
+                  <input id="calc-order" type="range" min="50" max="500" step="25" value="150" oninput="updatePublicCalculator()" class="w-full accent-amber-500 cursor-pointer" />
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7">
+              <div class="rounded-2xl bg-slate-900/80 border border-white/10 p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
+                  <div>
+                    <div class="text-xs text-slate-400">Projected Team Volume</div>
+                    <div id="calc-total-volume" class="text-xl font-bold font-mono text-white">$0</div>
+                  </div>
+                  <div>
+                    <div class="text-xs text-slate-400">Total Active Nodes</div>
+                    <div id="calc-total-nodes" class="text-xl font-bold font-mono text-sky-400">0</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-xs text-emerald-400 font-semibold">Estimated 10-Level Payout</div>
+                    <div id="calc-total-payout" class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400">$0.00</div>
+                  </div>
+                </div>
+
+                <div class="max-h-56 overflow-y-auto pr-1">
+                  <table class="w-full text-left text-xs">
+                    <thead class="text-slate-400 border-b border-white/10">
+                      <tr>
+                        <th class="py-2">Level</th>
+                        <th class="py-2">Max 10×10 Slots</th>
+                        <th class="py-2">Simulated Nodes</th>
+                        <th class="py-2">Rate</th>
+                        <th class="py-2 text-right">Commission</th>
+                      </tr>
+                    </thead>
+                    <tbody id="calc-breakdown-body" class="divide-y divide-white/5 font-mono text-slate-200">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact & Compliance Footer -->
+    <footer id="pub-contact" class="border-t border-slate-200 dark:border-white/10 bg-white dark:bg-obsidian-900 py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-8 text-xs">
+        <div class="space-y-2">
+          <div class="font-bold text-base flex items-center gap-2">
+            <i data-lucide="network" class="w-4 h-4 text-emerald-500"></i>
+            <span>NexMatrix Pro 10×10</span>
+          </div>
+          <p class="text-slate-500 dark:text-slate-400 leading-relaxed">
+            Enterprise-grade Multi-Level Marketing & Direct Selling software infrastructure with real-time 10×10 spillover, KYC verification, and double-entry wallet accounting.
+          </p>
+        </div>
+        <div class="space-y-2">
+          <div class="font-bold text-sm">Direct Selling Compliance</div>
+          <p class="text-slate-500 dark:text-slate-400 leading-relaxed">
+            Commissions are generated exclusively from verified customer & distributor product orders. 30-day refund adjustments automatically reconcile upline commission ledgers.
+          </p>
+        </div>
+        <div class="space-y-2">
+          <div class="font-bold text-sm">Support & Legal Desk</div>
+          <p class="text-slate-500 dark:text-slate-400">Compliance Desk: compliance@nexmatrix.io</p>
+          <p class="text-slate-500 dark:text-slate-400">Distributor Helpdesk: +1 (800) 555-0194</p>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MEMBER DASHBOARD (USER PANEL)                                      -->
+  <!-- ===================================================================== -->
+  <section id="view-member" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Active Member Top Profile Banner -->
+    <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div class="flex items-start sm:items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-extrabold text-xl shrink-0 shadow-lg shadow-emerald-500/20" id="mem-avatar">
+          AR
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold" id="mem-name">Aarav Sharma</h1>
+            <span id="mem-id-badge" class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 font-mono text-xs font-semibold border border-emerald-500/30">MLM-10001</span>
+            <span id="mem-status-badge" class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-400 text-[11px] font-semibold">KYC Verified • Active</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Email: <strong id="mem-email" class="font-mono text-slate-700 dark:text-slate-200">aarav@nexmatrix.io</strong> • Sponsor: <strong id="mem-sponsor" class="font-mono text-slate-700 dark:text-slate-200">ROOT-SYSTEM</strong>
+          </p>
+          <p class="text-[11px] text-slate-400 mt-0.5">
+            Joined: <span id="mem-joined">2026-01-12</span> • Total Logins: <strong id="mem-login-count" class="text-emerald-400 font-mono">1</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- Referral Link, Quick Spillover Action & Logout -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center bg-slate-100 dark:bg-obsidian-950 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 gap-2">
+          <i data-lucide="link" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+          <input id="mem-ref-link" type="text" readonly class="bg-transparent text-xs font-mono w-40 sm:w-48 focus:outline-none text-slate-600 dark:text-slate-300" />
+          <button onclick="copyReferralLink()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Copy</button>
+        </div>
+        <button onclick="simulateSpilloverPlacement()" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>Simulate Spillover</span>
+        </button>
+        <button onclick="logoutMember()" class="px-3.5 py-2.5 rounded-xl bg-rose-600/15 hover:bg-rose-600/30 border border-rose-500/30 text-rose-400 font-semibold text-xs flex items-center gap-1.5 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Member KPI Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between text-slate-400 text-xs">
+          <span>Available Wallet Balance</span>
+          <i data-lucide="wallet" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <div id="mem-kpi-balance" class="text-xl sm:text-2xl font-extrabold font-mono text-emerald-500 mt-2">$0.00</div>
+        <div class="text-[11px] text-slate-500 mt-1">Withdrawable via UPI / Bank / Crypto</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between text-slate-400 text-xs">
+          <span>Total Matrix Commissions</span>
+          <i data-lucide="trending-up" class="w-4 h-4 text-amber-400"></i>
+        </div>
+        <div id="mem-kpi-earned" class="text-xl sm:text-2xl font-extrabold font-mono mt-2">$0.00</div>
+        <div class="text-[11px] text-slate-500 mt-1">Across Levels 1 – 10 Verified Sales</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between text-slate-400 text-xs">
+          <span>10×10 Downline Team</span>
+          <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
+        </div>
+        <div id="mem-kpi-downline" class="text-xl sm:text-2xl font-extrabold font-mono mt-2">0</div>
+        <div id="mem-kpi-direct" class="text-[11px] text-slate-500 mt-1">0 Direct • 0 Spillover</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between text-slate-400 text-xs">
+          <span>Verified Personal & Team BV</span>
+          <i data-lucide="award" class="w-4 h-4 text-purple-400"></i>
+        </div>
+        <div id="mem-kpi-bv" class="text-xl sm:text-2xl font-extrabold font-mono mt-2">0 BV</div>
+        <div class="text-[11px] text-slate-500 mt-1">100% Qualified Rank Status</div>
+      </div>
+    </div>
+
+    <!-- Member Sub-Tabs -->
+    <div class="flex flex-wrap gap-2 border-b border-slate-200 dark:border-white/10 pb-3">
+      <button onclick="switchMemberTab('matrix')" id="mtab-btn-matrix" class="mem-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white">10×10 Genealogy & Spillover</button>
+      <button onclick="switchMemberTab('commissions')" id="mtab-btn-commissions" class="mem-tab-btn px-4 py-2 rounded-xl text-xs font-semibold glass-card">Verified Sales & Commissions</button>
+      <button onclick="switchMemberTab('wallet')" id="mtab-btn-wallet" class="mem-tab-btn px-4 py-2 rounded-xl text-xs font-semibold glass-card">Wallet Ledger & Withdrawal</button>
+      <button onclick="switchMemberTab('store')" id="mtab-btn-store" class="mem-tab-btn px-4 py-2 rounded-xl text-xs font-semibold glass-card">Order Products (Generate BV)</button>
+    </div>
+
+    <!-- MEMBER TAB 1: 10x10 Genealogy & Spillover Tree -->
+    <div id="mtab-matrix" class="space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6">
+        <!-- Level 1-10 Occupancy Breakdown -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-base">10×10 Matrix Level Occupancy</h3>
+              <p class="text-xs text-slate-500">10 positions per member at each of 10 levels</p>
+            </div>
+            <span class="text-xs font-mono px-2 py-1 rounded bg-emerald-500/15 text-emerald-400">Auto-Spillover</span>
+          </div>
+          <div id="mem-level-occupancy" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+            <!-- Dynamically generated Levels 1-10 -->
+          </div>
+        </div>
+
+        <!-- Visual Interactive Genealogy Tree (Level 1 & Level 2 Drilldown) -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-base">Visual Genealogy Tree (10-Wide Slots)</h3>
+              <p class="text-xs text-slate-500">Click any occupied slot to inspect their sub-matrix</p>
+            </div>
+            <button onclick="resetTreeFocus()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-obsidian-800 hover:bg-emerald-500/20 font-medium transition">
+              Reset to My Root
+            </button>
+          </div>
+
+          <div id="genealogy-tree-canvas" class="p-4 rounded-xl bg-slate-100/80 dark:bg-obsidian-950/90 border border-slate-200 dark:border-white/10 overflow-x-auto">
+            <!-- Tree rendered via JS -->
+          </div>
+
+          <!-- Placement History Table -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Recent Matrix Placement & Spillover Log</h4>
+            <div class="overflow-x-auto max-h-48">
+              <table class="w-full text-left text-xs">
+                <thead class="text-slate-400 border-b border-slate-200 dark:border-white/10">
+                  <tr>
+                    <th class="py-2">Member ID</th>
+                    <th class="py-2">Name</th>
+                    <th class="py-2">Enroller</th>
+                    <th class="py-2">Placed Under</th>
+                    <th class="py-2">Type</th>
+                  </tr>
+                </thead>
+                <tbody id="mem-placement-history" class="divide-y divide-slate-200/50 dark:divide-white/5 font-mono"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEMBER TAB 2: Verified Sales & Commission Statement -->
+    <div id="mtab-commissions" class="hidden space-y-6">
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="font-bold text-base">Commission Statement & Verified Sales Ledger</h3>
+            <p class="text-xs text-slate-500">Includes level commissions (L1–L10) and refund/cancellation adjustments</p>
+          </div>
+          <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-lg border border-emerald-500/20">Verified-Sales Rule Active</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-slate-400 border-b border-slate-200 dark:border-white/10">
+              <tr>
+                <th class="py-2.5">Date</th>
+                <th class="py-2.5">Tx ID</th>
+                <th class="py-2.5">Source Order / Buyer</th>
+                <th class="py-2.5">Matrix Level</th>
+                <th class="py-2.5">Type</th>
+                <th class="py-2.5 text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="mem-commission-table" class="divide-y divide-slate-200/50 dark:divide-white/5 font-mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEMBER TAB 3: Wallet Ledger & Withdrawal Request -->
+    <div id="mtab-wallet" class="hidden grid lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+        <h3 class="font-bold text-base">Request Payout Withdrawal</h3>
+        <p class="text-xs text-slate-500">Withdrawals enter Pending status and reflect immediately in the Admin Approval Queue.</p>
+        <form onsubmit="submitWithdrawalRequest(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-medium mb-1">Withdrawal Amount (USD)</label>
+            <input id="wd-amount" type="number" min="10" step="0.01" required placeholder="e.g. 120.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-sm font-mono focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Payment Method</label>
+            <select id="wd-method" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-sm focus:outline-none focus:border-emerald-500">
+              <option value="Bank Wire / NEFT / IMPS">Bank Wire / NEFT / IMPS</option>
+              <option value="UPI Instant Transfer">UPI Instant Transfer</option>
+              <option value="USDT (TRC20) Crypto">USDT (TRC20) Crypto</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Account / UPI / Wallet Address</label>
+            <input id="wd-account" type="text" required placeholder="e.g. aarav@okicici or IBAN/Wallet" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-sm font-mono focus:outline-none focus:border-emerald-500" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-lg shadow-emerald-600/20 transition">
+            Submit Withdrawal Request
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
+        <h3 class="font-bold text-base">Wallet Ledger & Payout Status</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-slate-400 border-b border-slate-200 dark:border-white/10">
+              <tr>
+                <th class="py-2">Date</th>
+                <th class="py-2">Description</th>
+                <th class="py-2">Status</th>
+                <th class="py-2 text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="mem-wallet-ledger" class="divide-y divide-slate-200/50 dark:divide-white/5 font-mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEMBER TAB 4: Order Products -->
+    <div id="mtab-store" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5">
+        <h3 class="font-bold text-base">Purchase Verified Products</h3>
+        <p class="text-xs text-slate-500 mb-4">Orders placed here appear in Admin Sales Verification. Once verified by Admin, 10-level commissions distribute automatically.</p>
+        <div id="member-products-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. ADMIN DASHBOARD (ADMIN PANEL)                                      -->
+  <!-- ===================================================================== -->
+  <section id="view-admin" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Admin Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-400 font-mono text-xs font-bold border border-amber-500/30">SUPER ADMIN: CANISH</span>
+          <h1 class="text-xl sm:text-2xl font-extrabold">Enterprise Command Center</h1>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Monitor all registered users, live login sessions, 10×10 spillover placements, sales verification, and payout approvals.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openProductModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Add Product</span>
+        </button>
+        <button onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl bg-rose-600/15 hover:bg-rose-600/30 border border-rose-500/30 text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Logout Admin</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Executive KPIs -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Registered Users</span>
+          <i data-lucide="users" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <div id="adm-kpi-members" class="text-2xl font-extrabold font-mono mt-2">0</div>
+        <div id="adm-kpi-active" class="text-[11px] text-emerald-500 mt-1">0 Active • 0 Suspended</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Active / Logged-In Users</span>
+          <i data-lucide="activity" class="w-4 h-4 text-teal-400"></i>
+        </div>
+        <div id="adm-kpi-online" class="text-2xl font-extrabold font-mono text-teal-400 mt-2">0</div>
+        <div id="adm-kpi-logins" class="text-[11px] text-slate-400 mt-1">0 Total Login Sessions</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Verified Sales Volume</span>
+          <i data-lucide="shopping-bag" class="w-4 h-4 text-sky-400"></i>
+        </div>
+        <div id="adm-kpi-sales" class="text-2xl font-extrabold font-mono mt-2">$0.00</div>
+        <div id="adm-kpi-pending-orders" class="text-[11px] text-amber-400 mt-1">0 Pending Verification</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Commissions Distributed</span>
+          <i data-lucide="layers" class="w-4 h-4 text-purple-400"></i>
+        </div>
+        <div id="adm-kpi-commissions" class="text-2xl font-extrabold font-mono mt-2">$0.00</div>
+        <div class="text-[11px] text-slate-500 mt-1">10-Level Payout Pool</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5 col-span-2 lg:col-span-1">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Pending Withdrawals</span>
+          <i data-lucide="clock" class="w-4 h-4 text-amber-500"></i>
+        </div>
+        <div id="adm-kpi-withdrawals" class="text-2xl font-extrabold font-mono text-amber-400 mt-2">$0.00</div>
+        <div id="adm-kpi-wd-count" class="text-[11px] text-slate-500 mt-1">0 Requests Awaiting</div>
+      </div>
+    </div>
+
+    <!-- Admin Navigation Tabs -->
+    <div class="flex flex-wrap gap-2 border-b border-slate-200 dark:border-white/10 pb-3">
+      <button onclick="switchAdminTab('members')" id="atab-btn-members" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white">Registered Users & Login Tracker</button>
+      <button onclick="switchAdminTab('sales')" id="atab-btn-sales" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-semibold glass-card">Sales & Product Verification</button>
+      <button onclick="switchAdminTab('withdrawals')" id="atab-btn-withdrawals" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-semibold glass-card">Withdrawal Approvals</button>
+      <button onclick="switchAdminTab('rules')" id="atab-btn-rules" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-semibold glass-card">10-Level Commission Rules</button>
+      <button onclick="switchAdminTab('logs')" id="atab-btn-logs" class="adm-tab-btn px-4 py-2 rounded-xl text-xs font-semibold glass-card">Live Login & Security Audit Logs</button>
+    </div>
+
+    <!-- ADMIN TAB 1: Sales Verification & Product Catalog -->
+    <div id="atab-sales" class="hidden grid lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-8 glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-base">Product Sales Verification Queue</h3>
+            <p class="text-xs text-slate-500">Approving a pending order triggers 10-level commissions; Refunding claws back commissions.</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-slate-400 border-b border-slate-200 dark:border-white/10">
+              <tr>
+                <th class="py-2">Order ID</th>
+                <th class="py-2">Member</th>
+                <th class="py-2">Product</th>
+                <th class="py-2">Amount</th>
+                <th class="py-2">Status</th>
+                <th class="py-2 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="adm-orders-table" class="divide-y divide-slate-200/50 dark:divide-white/5 font-mono"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-4">
+        <h3 class="font-bold text-base">Active Products & BV</h3>
+        <div id="adm-products-list" class="space-y-3 max-h-96 overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB 2: Withdrawal Approvals -->
+    <div id="atab-withdrawals" class="hidden glass-card rounded-2xl p-5 space-y-4">
+      <div>
+        <h3 class="font-bold text-base">Member Withdrawal Requests</h3>
+        <p class="text-xs text-slate-500">Approve payouts to mark settled, or Reject to automatically refund the member's wallet balance.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-slate-200 dark:border-white/10">
+            <tr>
+              <th class="py-2.5">Req ID</th>
+              <th class="py-2.5">Member</th>
+              <th class="py-2.5">Method & Account</th>
+              <th class="py-2.5">Amount</th>
+              <th class="py-2.5">Status</th>
+              <th class="py-2.5 text-right">Decision</th>
+            </tr>
+          </thead>
+          <tbody id="adm-withdrawals-table" class="divide-y divide-slate-200/50 dark:divide-white/5 font-mono"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB 3: Member & Matrix Monitoring -->
+    <div id="atab-members" class="space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-base">All Registered Users & Login Telemetry</h3>
+              <p class="text-xs text-slate-500">Displays every user who created an account or logged into the User Panel</p>
+            </div>
+            <input id="adm-member-search" oninput="renderAdminMembers()" type="text" placeholder="Search ID, name, or email..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-xs focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-slate-400 border-b border-slate-200 dark:border-white/10">
+                <tr>
+                  <th class="py-2">Member ID & Name</th>
+                  <th class="py-2">Email (Username) & Phone</th>
+                  <th class="py-2">Sponsor / Parent</th>
+                  <th class="py-2">Created & Last Login</th>
+                  <th class="py-2">Logins</th>
+                  <th class="py-2">Session / Status</th>
+                  <th class="py-2 text-right">Control</th>
+                </tr>
+              </thead>
+              <tbody id="adm-members-table" class="divide-y divide-slate-200/50 dark:divide-white/5 font-mono"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-4">
+          <h3 class="font-bold text-base">Matrix Depth Analytics</h3>
+          <p class="text-xs text-slate-500">Active nodes distributed across 10×10 levels</p>
+          <div class="h-64">
+            <canvas id="matrixChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB 4: Commission Configuration -->
+    <div id="atab-rules" class="hidden glass-card rounded-2xl p-6 max-w-3xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">10×10 Matrix Commission Percentage Rules</h3>
+          <p class="text-xs text-slate-500">Configure percentage of Business Volume (BV) awarded at each upline level (Levels 1 to 10).</p>
+        </div>
+        <span id="rules-total-pct" class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono text-xs font-bold">Total: 35%</span>
+      </div>
+
+      <form onsubmit="saveCommissionRules(event)" class="space-y-4">
+        <div id="adm-rules-inputs" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <!-- Populated dynamically for Levels 1-10 -->
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-lg shadow-emerald-600/20 transition">
+            Save Commission Configuration
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ADMIN TAB 5: Security & Audit Logs -->
+    <div id="atab-logs" class="hidden glass-card rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Immutable Security & Audit Trail</h3>
+          <p class="text-xs text-slate-500">Tracks authentication, spillover placements, sales verifications, commission edits, and payout approvals.</p>
+        </div>
+        <span class="text-xs font-mono text-slate-400">SHA-256 Session Guard Active</span>
+      </div>
+      <div class="overflow-x-auto max-h-96">
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-slate-200 dark:border-white/10">
+            <tr>
+              <th class="py-2">Timestamp</th>
+              <th class="py-2">Actor</th>
+              <th class="py-2">Module</th>
+              <th class="py-2">Event Details</th>
+            </tr>
+          </thead>
+          <tbody id="adm-audit-table" class="divide-y divide-slate-200/50 dark:divide-white/5 font-mono"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS: Admin Auth Gate, User Auth (Login/Register) & Add Product     -->
+  <!-- ===================================================================== -->
+
+  <!-- ADMIN LOGIN GATE MODAL -->
+  <div id="admin-auth-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 relative border border-amber-500/30 shadow-2xl">
+      <button onclick="closeAdminAuthModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white" aria-label="Close Admin Login">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+          <i data-lucide="shield-lock" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">Restricted Access</span>
+          <h3 class="text-lg font-extrabold">Admin Panel Authentication</h3>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        Enter authorized administrator credentials to unlock user activity logs, matrix controls, and payout approvals.
+      </p>
+
+      <div id="admin-login-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 text-xs font-medium flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+        <span>Invalid Admin credentials. Please check username and password.</span>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium mb-1">Admin Username</label>
+          <input id="admin-login-user" type="text" required autocomplete="off" placeholder="Enter admin username" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-sm font-mono focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Admin Password</label>
+          <div class="relative">
+            <input id="admin-login-pass" type="password" required placeholder="Enter admin password" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-sm font-mono focus:outline-none focus:border-amber-500" />
+            <button type="button" onclick="togglePasswordVisibility('admin-login-pass', this)" class="absolute right-3 top-2.5 text-slate-400 hover:text-amber-400">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition">
+          Unlock Admin Command Center
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- USER PANEL AUTHENTICATION MODAL (LOGIN & CREATE NEW ACCOUNT) -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 relative shadow-2xl max-h-[92vh] overflow-y-auto">
+      <button onclick="closeAuthModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white" aria-label="Close User Auth">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div>
+        <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-bold">Member Portal</span>
+        <h3 class="text-lg font-extrabold">User Panel Sign In & Registration</h3>
+      </div>
+
+      <div class="flex gap-2 p-1 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-200 dark:border-white/10">
+        <button id="auth-tab-login" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-lg text-xs font-semibold transition">Member Login</button>
+        <button id="auth-tab-register" onclick="setAuthMode('register')" class="flex-1 py-2 rounded-lg text-xs font-semibold transition">Create New Account</button>
+      </div>
+
+      <div id="user-auth-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 text-xs font-medium flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+        <span id="user-auth-error-text">Invalid email or password.</span>
+      </div>
+
+      <!-- Login Form -->
+      <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium mb-1">Username (Email Address)</label>
+          <input id="login-identifier" type="email" required placeholder="e.g. aarav@nexmatrix.io" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-sm font-mono focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Password</label>
+          <div class="relative">
+            <input id="login-password" type="password" required placeholder="Enter your password" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-sm font-mono focus:outline-none focus:border-emerald-500" />
+            <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-3 top-2.5 text-slate-400 hover:text-emerald-400">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between text-[11px]">
+          <span class="text-slate-400">Demo Account: <strong class="font-mono text-emerald-400">aarav@nexmatrix.io</strong> / <strong class="font-mono text-emerald-400">123456</strong></span>
+          <button type="button" onclick="autofillDemoMember()" class="px-2 py-1 rounded bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 font-semibold">Autofill</button>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-lg shadow-emerald-600/20 transition">
+          Sign In to User Panel
+        </button>
+
+        <p class="text-center text-xs text-slate-400">
+          New to NexMatrix? <button type="button" onclick="setAuthMode('register')" class="text-emerald-400 hover:underline font-semibold">Create a New Account</button>
+        </p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-medium mb-1">Full Legal Name</label>
+          <input id="reg-name" type="text" required placeholder="e.g. Priya Nair" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">Email (Username)</label>
+            <input id="reg-email" type="email" required placeholder="priya@example.com" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Phone Number</label>
+            <input id="reg-phone" type="tel" required placeholder="+91 98765 43210" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">Create Password</label>
+            <input id="reg-password" type="password" required minlength="4" placeholder="Min 4 chars" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Confirm Password</label>
+            <input id="reg-confirm-password" type="password" required minlength="4" placeholder="Re-enter password" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Sponsor / Referral ID (10×10 Auto-Spillover)</label>
+          <select id="reg-sponsor" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-emerald-500">
+            <!-- Populated with existing members -->
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Starter Product Package (Optional BV Activation)</label>
+          <select id="reg-product" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-emerald-500">
+            <!-- Populated with products -->
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-xs shadow-lg shadow-emerald-600/20 transition">
+          Create Account & Enter User Panel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Product Modal (Admin) -->
+  <div id="product-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-4 relative">
+      <button onclick="closeProductModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <h3 class="font-bold text-lg">Add Verified Product / Service</h3>
+      <form onsubmit="handleAddProduct(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium mb-1">Product / Package Title</label>
+          <input id="prod-title" type="text" required placeholder="e.g. Quantum Wellness Pro Kit" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">Retail Price ($)</label>
+            <input id="prod-price" type="number" min="10" required value="200" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Commissionable BV</label>
+            <input id="prod-bv" type="number" min="10" required value="200" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-sm font-mono" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Category</label>
+          <input id="prod-cat" type="text" required value="Health & Digital Suite" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-950 border border-slate-300 dark:border-white/10 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs">
+          Publish Product to Catalog
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION ENGINE (10x10 Matrix, Spillover, Ledger, Admin) -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'nexmatrix_pro_10x10_state_v1';
+    let matrixChartInstance = null;
+
+    // Default Seed Data
+    function getInitialState() {
+      return {
+        currentView: 'public',
+        isAdminAuthenticated: false,
+        isMemberAuthenticated: false,
+        activeMemberId: null,
+        treeFocusId: 'MLM-10001',
+        commissionRates: [10, 6, 5, 4, 3, 2, 2, 1, 1, 1], // Levels 1 to 10 (%)
+        products: [
+          {
+            id: 'PRD-01',
+            name: 'Starter Bio-Active Wellness Pack',
+            category: 'Nutraceuticals',
+            price: 100,
+            bv: 100,
+            badge: 'Most Popular',
+            desc: '30-day cellular nutrition bundle with full 10×10 matrix qualification.'
+          },
+          {
+            id: 'PRD-02',
+            name: 'Enterprise AI Cloud & CRM Suite',
+            category: 'SaaS License',
+            price: 250,
+            bv: 250,
+            badge: 'High BV',
+            desc: 'Annual business automation & analytics license with 250 BV payout weight.'
+          },
+          {
+            id: 'PRD-03',
+            name: 'Executive Founder Smart Kit',
+            category: 'Bundle Package',
+            price: 500,
+            bv: 500,
+            badge: 'Executive',
+            desc: 'Complete physical + digital flagship package maximizing upline BV.'
+          }
+        ],
+        members: [
+          { id: 'MLM-10001', name: 'Aarav Sharma', email: 'aarav@nexmatrix.io', phone: '+91 98490 10001', password: '123456', sponsorId: 'ROOT', parentId: 'ROOT', joined: '2026-01-10 09:15', lastLogin: '2026-12-13 10:05', loginCount: 14, isOnline: false, status: 'Active', kyc: true, walletBalance: 445.00, totalEarned: 645.00, personalBv: 500 },
+          { id: 'MLM-10002', name: 'Elena Rostova', email: 'elena@nexmatrix.io', phone: '+1 415 890 1002', password: '123456', sponsorId: 'MLM-10001', parentId: 'MLM-10001', joined: '2026-01-14 14:22', lastLogin: '2026-12-12 18:40', loginCount: 9, isOnline: false, status: 'Active', kyc: true, walletBalance: 165.00, totalEarned: 165.00, personalBv: 250 },
+          { id: 'MLM-10003', name: 'Marcus Vance', email: 'marcus@nexmatrix.io', phone: '+44 20 7946 1003', password: '123456', sponsorId: 'MLM-10001', parentId: 'MLM-10001', joined: '2026-01-18 11:08', lastLogin: '2026-12-11 16:12', loginCount: 6, isOnline: false, status: 'Active', kyc: true, walletBalance: 95.00, totalEarned: 95.00, personalBv: 100 },
+          { id: 'MLM-10004', name: 'Sophia Chen', email: 'sophia@nexmatrix.io', phone: '+65 6123 1004', password: '123456', sponsorId: 'MLM-10001', parentId: 'MLM-10001', joined: '2026-02-02 08:50', lastLogin: '2026-12-10 09:30', loginCount: 5, isOnline: false, status: 'Active', kyc: true, walletBalance: 50.00, totalEarned: 50.00, personalBv: 250 },
+          { id: 'MLM-10005', name: 'Liam O’Connor', email: 'liam@nexmatrix.io', phone: '+353 1 654 1005', password: '123456', sponsorId: 'MLM-10002', parentId: 'MLM-10002', joined: '2026-02-11 17:19', lastLogin: '2026-12-09 21:04', loginCount: 4, isOnline: false, status: 'Active', kyc: true, walletBalance: 25.00, totalEarned: 25.00, personalBv: 100 },
+          { id: 'MLM-10006', name: 'Zara Al-Mansoor', email: 'zara@nexmatrix.io', phone: '+971 4 321 1006', password: '123456', sponsorId: 'MLM-10002', parentId: 'MLM-10002', joined: '2026-02-19 13:45', lastLogin: '2026-12-12 12:15', loginCount: 7, isOnline: false, status: 'Active', kyc: true, walletBalance: 50.00, totalEarned: 50.00, personalBv: 500 },
+          { id: 'MLM-10007', name: 'Kenji Takahashi', email: 'kenji@nexmatrix.io', phone: '+81 3 5555 1007', password: '123456', sponsorId: 'MLM-10003', parentId: 'MLM-10003', joined: '2026-03-04 10:11', lastLogin: '2026-12-12 11:02', loginCount: 3, isOnline: false, status: 'Active', kyc: true, walletBalance: 10.00, totalEarned: 10.00, personalBv: 100 }
+        ],
+        orders: [
+          { id: 'ORD-901', memberId: 'MLM-10002', productId: 'PRD-02', productName: 'Enterprise AI Cloud & CRM Suite', amount: 250, bv: 250, status: 'Verified', date: '2026-01-14' },
+          { id: 'ORD-902', memberId: 'MLM-10006', productId: 'PRD-03', productName: 'Executive Founder Smart Kit', amount: 500, bv: 500, status: 'Verified', date: '2026-02-19' },
+          { id: 'ORD-903', memberId: 'MLM-10007', productId: 'PRD-02', productName: 'Enterprise AI Cloud & CRM Suite', amount: 250, bv: 250, status: 'Pending', date: '2026-12-12' }
+        ],
+        commissions: [
+          { id: 'COM-501', memberId: 'MLM-10001', fromMemberId: 'MLM-10002', orderId: 'ORD-901', level: 1, rate: 10, amount: 25.00, type: 'Level Commission', date: '2026-01-14' },
+          { id: 'COM-502', memberId: 'MLM-10002', fromMemberId: 'MLM-10006', orderId: 'ORD-902', level: 1, rate: 10, amount: 50.00, type: 'Level Commission', date: '2026-02-19' },
+          { id: 'COM-503', memberId: 'MLM-10001', fromMemberId: 'MLM-10006', orderId: 'ORD-902', level: 2, rate: 6, amount: 30.00, type: 'Level Commission', date: '2026-02-19' }
+        ],
+        withdrawals: [
+          { id: 'WDR-301', memberId: 'MLM-10001', amount: 200.00, method: 'Bank Wire / NEFT / IMPS', account: 'HDFC-XXXX-8821', status: 'Approved', date: '2026-11-28' },
+          { id: 'WDR-302', memberId: 'MLM-10002', amount: 75.00, method: 'UPI Instant Transfer', account: 'elena@okaxis', status: 'Pending', date: '2026-12-12' }
+        ],
+        auditLogs: [
+          { time: '2026-12-13 10:05:12', actor: 'MLM-10001', module: 'User Login', detail: 'Aarav Sharma (aarav@nexmatrix.io) logged into User Panel.' },
+          { time: '2026-12-12 11:04:19', actor: 'MLM-10007', module: 'Sales Commerce', detail: 'Placed order ORD-903 ($250.00) awaiting admin verification.' },
+          { time: '2026-12-12 10:15:33', actor: 'MLM-10002', module: 'Wallet & Payout', detail: 'Submitted withdrawal request WDR-302 for $75.00.' }
+        ]
+      };
+    }
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+      return getInitialState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    function resetDemoData() {
+      appState = getInitialState();
+      saveState();
+      renderAll();
+      showToast('Demo data restored to default 10×10 Matrix state.', 'info');
+    }
+
+    function addAuditLog(actor, module, detail) {
+      const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
+      appState.auditLogs.unshift({ time: now, actor, module, detail });
+      if (appState.auditLogs.length > 60) appState.auditLogs.pop();
+    }
+
+    // =========================================================================
+    // 10x10 MATRIX ENGINE: BREADTH-FIRST AUTO-SPILLOVER & COMMISSION PAYOUTS
+    // =========================================================================
+    // Finds the next available node with < 10 direct children under sponsorId (up to 10 levels)
+    function findNextMatrixParent(sponsorId) {
+      const queue = [{ id: sponsorId, depth: 0 }];
+      while (queue.length > 0) {
+        const current = queue.shift();
+        if (current.depth >= 10) continue;
+        const children = appState.members.filter(m => m.parentId === current.id);
+        if (children.length < 10) {
+          return current.id;
+        }
+        for (const child of children) {
+          queue.push({ id: child.id, depth: current.depth + 1 });
+        }
+      }
+      return sponsorId;
+    }
+
+    // Traverses 10 levels deep from rootId and returns an array of 10 arrays (Levels 1-10)
+    function getDownlineByLevels(rootId) {
+      const levels = [];
+      let currentParents = [rootId];
+      for (let lvl = 1; lvl <= 10; lvl++) {
+        const nextLevel = appState.members.filter(m => currentParents.includes(m.parentId));
+        levels.push(nextLevel);
+        currentParents = nextLevel.map(m => m.id);
+        if (currentParents.length === 0) {
+          while (levels.length < 10) levels.push([]);
+          break;
+        }
+      }
+      return levels;
+    }
+
+    // Distributes commissions up to 10 upline matrix parents when an order is verified
+    function distributeOrderCommissions(order) {
+      let currentMember = appState.members.find(m => m.id === order.memberId);
+      if (!currentMember) return;
+
+      const today = new Date().toISOString().slice(0, 10);
+      let parentId = currentMember.parentId;
+
+      for (let level = 1; level <= 10; level++) {
+        if (!parentId || parentId === 'ROOT') break;
+        const upline = appState.members.find(m => m.id === parentId);
+        if (!upline) break;
+
+        const rate = appState.commissionRates[level - 1] || 0;
+        if (rate > 0 && upline.status === 'Active') {
+          const payout = Number(((order.bv * rate) / 100).toFixed(2));
+          upline.walletBalance = Number((upline.walletBalance + payout).toFixed(2));
+          upline.totalEarned = Number((upline.totalEarned + payout).toFixed(2));
+
+          appState.commissions.unshift({
+            id: 'COM-' + (501 + appState.commissions.length),
+            memberId: upline.id,
+            fromMemberId: order.memberId,
+            orderId: order.id,
+            level,
+            rate,
+            amount: payout,
+            type: 'Level Commission',
+            date: today
+          });
+        }
+        parentId = upline.parentId;
+      }
+    }
+
+    // Claws back upline commissions when a verified order is refunded/cancelled
+    function clawbackOrderCommissions(order) {
+      const related = appState.commissions.filter(c => c.orderId === order.id && c.amount > 0);
+      const today = new Date().toISOString().slice(0, 10);
+
+      related.forEach(comm => {
+        const upline = appState.members.find(m => m.id === comm.memberId);
+        if (upline) {
+          upline.walletBalance = Number(Math.max(0, upline.walletBalance - comm.amount).toFixed(2));
+          upline.totalEarned = Number(Math.max(0, upline.totalEarned - comm.amount).toFixed(2));
+        }
+        appState.commissions.unshift({
+          id: 'ADJ-' + (101 + appState.commissions.length),
+          memberId: comm.memberId,
+          fromMemberId: comm.fromMemberId,
+          orderId: order.id,
+          level: comm.level,
+          rate: comm.rate,
+          amount: -comm.amount,
+          type: 'Refund Adjustment',
+          date: today
+        });
+      });
+    }
+
+    // =========================================================================
+    // NAVIGATION & AUTHENTICATION GUARDS
+    // =========================================================================
+    function formatTimestamp() {
+      const now = new Date();
+      return now.toISOString().replace('T', ' ').substring(0, 16);
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      btn.innerHTML = `<i data-lucide="${isPass ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+      lucide.createIcons();
+    }
+
+    function handleHeaderAuthClick() {
+      if (appState.isMemberAuthenticated && appState.activeMemberId) {
+        switchView('member');
+      } else {
+        openAuthModal('login');
+      }
+    }
+
+    function switchView(view) {
+      // Strict Authentication Check for Admin Panel
+      if (view === 'admin' && !appState.isAdminAuthenticated) {
+        openAdminAuthModal();
+        return;
+      }
+
+      // Strict Authentication Check for User Panel
+      if (view === 'member' && (!appState.isMemberAuthenticated || !appState.activeMemberId)) {
+        openAuthModal('login');
+        return;
+      }
+
+      appState.currentView = view;
+      saveState();
+
+      ['public', 'member', 'admin'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        const btn = document.getElementById(`btn-view-${v}`);
+        if (v === view) {
+          el.classList.remove('hidden');
+          btn.classList.add('bg-emerald-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        } else {
+          el.classList.add('hidden');
+          btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300');
+        }
+      });
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Admin Authentication Gate Handlers
+    function openAdminAuthModal() {
+      document.getElementById('admin-login-error').classList.add('hidden');
+      document.getElementById('admin-login-user').value = '';
+      document.getElementById('admin-login-pass').value = '';
+      document.getElementById('admin-auth-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-login-user').focus(), 50);
+    }
+
+    function closeAdminAuthModal() {
+      document.getElementById('admin-auth-modal').classList.add('hidden');
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('admin-login-user').value.trim();
+      const password = document.getElementById('admin-login-pass').value.trim();
+
+      if (username === 'canish' && password === 'suhail') {
+        appState.isAdminAuthenticated = true;
+        addAuditLog('ADMIN (canish)', 'Admin Security', 'Super Admin "canish" authenticated and unlocked Admin Panel.');
+        saveState();
+        closeAdminAuthModal();
+        switchView('admin');
+        showToast('Admin authentication verified. Welcome, canish!');
+      } else {
+        document.getElementById('admin-login-error').classList.remove('hidden');
+        showToast('Access Denied: Invalid Admin username or password.', 'warning');
+      }
+    }
+
+    function logoutAdmin() {
+      appState.isAdminAuthenticated = false;
+      addAuditLog('ADMIN (canish)', 'Admin Security', 'Admin session locked and logged out.');
+      saveState();
+      switchView('public');
+      showToast('Admin Panel locked and logged out.', 'info');
+    }
+
+    function logoutMember() {
+      if (appState.activeMemberId) {
+        const m = appState.members.find(x => x.id === appState.activeMemberId);
+        if (m) {
+          m.isOnline = false;
+          addAuditLog(m.id, 'User Logout', `${m.name} (${m.email}) logged out of User Panel.`);
+        }
+      }
+      appState.isMemberAuthenticated = false;
+      appState.activeMemberId = null;
+      saveState();
+      switchView('public');
+      showToast('You have been logged out of the User Panel.', 'info');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      const isDark = html.classList.contains('dark');
+      const icon = document.getElementById('theme-icon');
+      icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      lucide.createIcons();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'border-emerald-500/40 bg-slate-900/95 text-emerald-300',
+        warning: 'border-amber-500/40 bg-slate-900/95 text-amber-300',
+        info: 'border-sky-500/40 bg-slate-900/95 text-sky-300'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl text-xs font-medium backdrop-blur-md transition-all ${colors[type] || colors.success}`;
+      toast.innerHTML = `
+        <i data-lucide="${type === 'warning' ? 'alert-triangle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 250);
+      }, 3600);
+    }
+
+    // =========================================================================
+    // PUBLIC WEBSITE RENDER & INTERACTIONS
+    // =========================================================================
+    function renderPublicView() {
+      document.getElementById('pub-live-members').textContent = appState.members.length;
+
+      // Render Products Grid
+      const grid = document.getElementById('public-products-grid');
+      grid.innerHTML = appState.products.map(p => `
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5 hover:border-emerald-500/40 transition">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 font-semibold">${p.category}</span>
+              <span class="text-[11px] font-mono text-amber-400 font-bold">${p.bv} BV</span>
+            </div>
+            <h3 class="font-bold text-lg">${p.name}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${p.desc}</p>
+          </div>
+          <div class="pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] text-slate-400 block">Verified Price</span>
+              <span class="text-2xl font-extrabold font-mono">$${p.price}</span>
+            </div>
+            <button onclick="openAuthModal('register', '${p.id}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+              Join with Package
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      updatePublicCalculator();
+    }
+
+    function updatePublicCalculator() {
+      const width = Number(document.getElementById('calc-width').value);
+      const depth = Number(document.getElementById('calc-depth').value);
+      const orderVal = Number(document.getElementById('calc-order').value);
+
+      document.getElementById('calc-width-val').textContent = `${width} / 10`;
+      document.getElementById('calc-depth-val').textContent = `${depth} Levels`;
+      document.getElementById('calc-order-val').textContent = `$${orderVal}`;
+
+      let totalNodes = 0;
+      let totalVolume = 0;
+      let totalPayout = 0;
+      let rowsHtml = '';
+
+      for (let lvl = 1; lvl <= 10; lvl++) {
+        const maxSlots = Math.pow(10, lvl);
+        const activeNodes = lvl <= depth ? Math.pow(width, lvl) : 0;
+        const rate = appState.commissionRates[lvl - 1] || 0;
+        const lvlVolume = activeNodes * orderVal;
+        const lvlPayout = (lvlVolume * rate) / 100;
+
+        totalNodes += activeNodes;
+        totalVolume += lvlVolume;
+        totalPayout += lvlPayout;
+
+        rowsHtml += `
+          <tr class="${lvl <= depth ? '' : 'opacity-40'}">
+            <td class="py-1.5 font-semibold text-emerald-400">L${lvl}</td>
+            <td class="py-1.5 text-slate-400">${maxSlots.toLocaleString()}</td>
+            <td class="py-1.5">${activeNodes.toLocaleString()}</td>
+            <td class="py-1.5 text-amber-400">${rate}%</td>
+            <td class="py-1.5 text-right font-semibold">$${lvlPayout.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+          </tr>
+        `;
+      }
+
+      document.getElementById('calc-total-nodes').textContent = totalNodes.toLocaleString();
+      document.getElementById('calc-total-volume').textContent = '$' + totalVolume.toLocaleString();
+      document.getElementById('calc-total-payout').textContent = '$' + totalPayout.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('calc-breakdown-body').innerHTML = rowsHtml;
+    }
+
+    // =========================================================================
+    // AUTH MODAL (LOGIN & REGISTRATION WITH SPONSOR TRACKING)
+    // =========================================================================
+    function openAuthModal(mode = 'login', preselectProductId = null) {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.remove('hidden');
+      document.getElementById('user-auth-error').classList.add('hidden');
+
+      // Populate Sponsor Select
+      const sponsorSelect = document.getElementById('reg-sponsor');
+      sponsorSelect.innerHTML = appState.members.map(m =>
+        `<option value="${m.id}" ${m.id === (appState.activeMemberId || 'MLM-10001') ? 'selected' : ''}>${m.id} — ${m.name}</option>`
+      ).join('');
+
+      // Populate Product Select
+      const prodSelect = document.getElementById('reg-product');
+      prodSelect.innerHTML = appState.products.map(p =>
+        `<option value="${p.id}" ${p.id === preselectProductId ? 'selected' : ''}>${p.name} ($${p.price} / ${p.bv} BV)</option>`
+      ).join('');
+
+      setAuthMode(mode);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function setAuthMode(mode) {
+      const loginForm = document.getElementById('form-login');
+      const regForm = document.getElementById('form-register');
+      const tabLogin = document.getElementById('auth-tab-login');
+      const tabReg = document.getElementById('auth-tab-register');
+      document.getElementById('user-auth-error').classList.add('hidden');
+
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        tabLogin.classList.add('bg-emerald-600', 'text-white');
+        tabReg.classList.remove('bg-emerald-600', 'text-white');
+      } else {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabReg.classList.add('bg-emerald-600', 'text-white');
+        tabLogin.classList.remove('bg-emerald-600', 'text-white');
+      }
+    }
+
+    function autofillDemoMember() {
+      document.getElementById('login-identifier').value = 'aarav@nexmatrix.io';
+      document.getElementById('login-password').value = '123456';
+    }
+
+    function showUserAuthError(msg) {
+      const errBox = document.getElementById('user-auth-error');
+      document.getElementById('user-auth-error-text').textContent = msg;
+      errBox.classList.remove('hidden');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const emailInput = document.getElementById('login-identifier').value.trim().toLowerCase();
+      const passInput = document.getElementById('login-password').value;
+
+      const found = appState.members.find(m => m.email.toLowerCase() === emailInput);
+      if (!found) {
+        showUserAuthError('No account found with this email. Please click "Create New Account" to register.');
+        return;
+      }
+      if (found.password !== passInput) {
+        showUserAuthError('Incorrect password. Please try again.');
+        return;
+      }
+      if (found.status === 'Suspended') {
+        showUserAuthError('Your account has been suspended by Admin. Contact support.');
+        return;
+      }
+
+      // Mark previous online member offline in this single-browser demo
+      appState.members.forEach(m => { m.isOnline = false; });
+
+      found.loginCount = (found.loginCount || 0) + 1;
+      found.lastLogin = formatTimestamp();
+      found.isOnline = true;
+
+      appState.isMemberAuthenticated = true;
+      appState.activeMemberId = found.id;
+      appState.treeFocusId = found.id;
+
+      addAuditLog(found.id, 'User Login', `${found.name} (${found.email}) logged into User Panel (Login #${found.loginCount}).`);
+      saveState();
+      closeAuthModal();
+      switchView('member');
+      showToast(`Welcome back, ${found.name} (${found.id})!`);
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const sponsorId = document.getElementById('reg-sponsor').value;
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const confirmPassword = document.getElementById('reg-confirm-password').value;
+      const productId = document.getElementById('reg-product').value;
+
+      if (password !== confirmPassword) {
+        showUserAuthError('Passwords do not match. Please re-enter.');
+        return;
+      }
+
+      if (appState.members.some(m => m.email.toLowerCase() === email)) {
+        showUserAuthError('An account with this email already exists. Please sign in.');
+        return;
+      }
+
+      const product = appState.products.find(p => p.id === productId) || appState.products[0];
+      const newId = 'MLM-' + (10001 + appState.members.length);
+      const matrixParentId = findNextMatrixParent(sponsorId);
+      const nowStamp = formatTimestamp();
+      const today = nowStamp.slice(0, 10);
+
+      // Mark other sessions offline
+      appState.members.forEach(m => { m.isOnline = false; });
+
+      const newMember = {
+        id: newId,
+        name,
+        email,
+        phone,
+        password,
+        sponsorId,
+        parentId: matrixParentId,
+        joined: nowStamp,
+        lastLogin: nowStamp,
+        loginCount: 1,
+        isOnline: true,
+        status: 'Active',
+        kyc: true,
+        walletBalance: 0,
+        totalEarned: 0,
+        personalBv: product.bv
+      };
+
+      appState.members.push(newMember);
+
+      // Create & auto-verify initial product order so commissions trigger immediately
+      const newOrder = {
+        id: 'ORD-' + (901 + appState.orders.length),
+        memberId: newId,
+        productId: product.id,
+        productName: product.name,
+        amount: product.price,
+        bv: product.bv,
+        status: 'Verified',
+        date: today
+      };
+      appState.orders.unshift(newOrder);
+      distributeOrderCommissions(newOrder);
+
+      const placementType = sponsorId === matrixParentId ? 'Direct Level-1' : `Spillover under ${matrixParentId}`;
+      addAuditLog(newId, 'New Account Created', `New user ${name} (${email} • ${newId}) registered & logged in under Sponsor ${sponsorId} [${placementType}].`);
+
+      appState.isMemberAuthenticated = true;
+      appState.activeMemberId = newId;
+      appState.treeFocusId = newId;
+      saveState();
+      closeAuthModal();
+      e.target.reset();
+      switchView('member');
+      showToast(`Account created (${newId})! Placed via ${placementType} & logged in.`);
+    }
+
+    // =========================================================================
+    // MEMBER DASHBOARD RENDER & ACTIONS
+    // =========================================================================
+    function selectActiveMember(memberId) {
+      appState.activeMemberId = memberId;
+      appState.treeFocusId = memberId;
+      saveState();
+      renderMemberView();
+    }
+
+    function switchMemberTab(tab) {
+      ['matrix', 'commissions', 'wallet', 'store'].forEach(t => {
+        const panel = document.getElementById(`mtab-${t}`);
+        const btn = document.getElementById(`mtab-btn-${t}`);
+        if (t === tab) {
+          panel.classList.remove('hidden');
+          btn.classList.add('bg-emerald-600', 'text-white');
+          btn.classList.remove('glass-card');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('bg-emerald-600', 'text-white');
+          btn.classList.add('glass-card');
+        }
+      });
+    }
+
+    function copyReferralLink() {
+      const input = document.getElementById('mem-ref-link');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      showToast(`Referral link copied! Opening registration pre-linked to ${appState.activeMemberId}.`);
+    }
+
+    function simulateSpilloverPlacement() {
+      const sponsorId = appState.activeMemberId;
+      const sampleNames = ['Rohan Kulkarni', 'Maya Lin', 'Devon Brooks', 'Ananya Patel', 'Lucas Meyer', 'Tariq Hassan', 'Chloe Bennett', 'Nikhil Verma', 'Sara Lindqvist', 'Mateo Silva', 'Hana Sato', 'Victor Hugo'];
+      const randomName = sampleNames[appState.members.length % sampleNames.length] + ' #' + (appState.members.length + 1);
+      const newId = 'MLM-' + (10001 + appState.members.length);
+      const matrixParentId = findNextMatrixParent(sponsorId);
+      const product = appState.products[0];
+      const today = new Date().toISOString().slice(0, 10);
+
+      const newMember = {
+        id: newId,
+        name: randomName,
+        email: `${newId.toLowerCase()}@nexmatrix.io`,
+        sponsorId,
+        parentId: matrixParentId,
+        joined: today,
+        status: 'Active',
+        kyc: true,
+        walletBalance: 0,
+        totalEarned: 0,
+        personalBv: product.bv
+      };
+      appState.members.push(newMember);
+
+      const order = {
+        id: 'ORD-' + (901 + appState.orders.length),
+        memberId: newId,
+        productId: product.id,
+        productName: product.name,
+        amount: product.price,
+        bv: product.bv,
+        status: 'Verified',
+        date: today
+      };
+      appState.orders.unshift(order);
+      distributeOrderCommissions(order);
+
+      const isSpillover = matrixParentId !== sponsorId;
+      addAuditLog(sponsorId, '10×10 Spillover', `Placed ${newId} under ${matrixParentId} (${isSpillover ? 'Auto-Spillover' : 'Direct Slot'}).`);
+      saveState();
+      renderAll();
+
+      showToast(
+        isSpillover
+          ? `Level 1 full (10/10)! ${newId} auto-spilled over under ${matrixParentId}.`
+          : `Placed ${newId} into open Level-1 slot under ${sponsorId}!`,
+        isSpillover ? 'warning' : 'success'
+      );
+    }
+
+    function resetTreeFocus() {
+      appState.treeFocusId = appState.activeMemberId;
+      saveState();
+      renderGenealogyTree();
+    }
+
+    function focusTreeNode(nodeId) {
+      appState.treeFocusId = nodeId;
+      saveState();
+      renderGenealogyTree();
+    }
+
+    function renderMemberView() {
+      const member = appState.members.find(m => m.id === appState.activeMemberId);
+      if (!member) return;
+
+      // Profile Header
+      const initials = member.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+      document.getElementById('mem-avatar').textContent = initials;
+      document.getElementById('mem-name').textContent = member.name;
+      document.getElementById('mem-id-badge').textContent = member.id;
+      document.getElementById('mem-status-badge').textContent = `${member.kyc ? 'KYC Verified' : 'Pending KYC'} • ${member.status}`;
+      document.getElementById('mem-email').textContent = member.email;
+      document.getElementById('mem-sponsor').textContent = `${member.sponsorId} (Matrix Parent: ${member.parentId})`;
+      document.getElementById('mem-joined').textContent = member.joined;
+      document.getElementById('mem-login-count').textContent = member.loginCount || 1;
+      document.getElementById('mem-ref-link').value = `https://nexmatrix.io/join?ref=${member.id}`;
+
+      // Downline Metrics
+      const levels = getDownlineByLevels(member.id);
+      const allDownline = levels.flat();
+      const directCount = allDownline.filter(d => d.sponsorId === member.id).length;
+      const spilloverCount = allDownline.length - directCount;
+      const teamBv = allDownline.reduce((acc, d) => acc + (d.personalBv || 0), member.personalBv || 0);
+
+      document.getElementById('mem-kpi-balance').textContent = `$${member.walletBalance.toFixed(2)}`;
+      document.getElementById('mem-kpi-earned').textContent = `$${member.totalEarned.toFixed(2)}`;
+      document.getElementById('mem-kpi-downline').textContent = allDownline.length;
+      document.getElementById('mem-kpi-direct').textContent = `${directCount} Direct • ${spilloverCount} Spillover`;
+      document.getElementById('mem-kpi-bv').textContent = `${teamBv.toLocaleString()} BV`;
+
+      // Level 1-10 Occupancy Bars
+      const occContainer = document.getElementById('mem-level-occupancy');
+      occContainer.innerHTML = levels.map((nodes, idx) => {
+        const lvl = idx + 1;
+        const capacity = Math.pow(10, lvl);
+        const count = nodes.length;
+        const pct = Math.min(100, (count / Math.min(capacity, 100)) * 100);
+        const rate = appState.commissionRates[idx];
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-100/70 dark:bg-obsidian-950/70 border border-slate-200/70 dark:border-white/5">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-semibold">Level ${lvl} <span class="text-[11px] font-mono text-amber-400">(${rate}%)</span></span>
+              <span class="font-mono text-slate-500 dark:text-slate-300">${count.toLocaleString()} / ${capacity.toLocaleString()} slots</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-obsidian-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full" style="width: ${count > 0 ? Math.max(6, pct) : 0}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Visual Genealogy Tree
+      renderGenealogyTree();
+
+      // Placement History Table
+      const placementBody = document.getElementById('mem-placement-history');
+      placementBody.innerHTML = allDownline.length === 0
+        ? `<tr><td colspan="5" class="py-4 text-center text-slate-400">No downline placements yet. Click "Simulate New Referral / Spillover" above!</td></tr>`
+        : allDownline.slice().reverse().map(d => {
+          const isSpill = d.parentId !== d.sponsorId;
+          return `
+            <tr>
+              <td class="py-2 font-semibold text-emerald-400">${d.id}</td>
+              <td class="py-2">${d.name}</td>
+              <td class="py-2">${d.sponsorId}</td>
+              <td class="py-2">${d.parentId}</td>
+              <td class="py-2">
+                <span class="px-2 py-0.5 rounded text-[10px] ${isSpill ? 'bg-amber-500/15 text-amber-400' : 'bg-emerald-500/15 text-emerald-400'}">
+                  ${isSpill ? 'Spillover' : 'Direct'}
+                </span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+      // Commission Statement Table
+      const myComms = appState.commissions.filter(c => c.memberId === member.id);
+      const commBody = document.getElementById('mem-commission-table');
+      commBody.innerHTML = myComms.length === 0
+        ? `<tr><td colspan="6" class="py-6 text-center text-slate-400">No verified sales commissions recorded for this member yet.</td></tr>`
+        : myComms.map(c => `
+          <tr>
+            <td class="py-2.5 text-slate-400">${c.date}</td>
+            <td class="py-2.5">${c.id}</td>
+            <td class="py-2.5">${c.orderId} (${c.fromMemberId})</td>
+            <td class="py-2.5">Level ${c.level} (${c.rate}%)</td>
+            <td class="py-2.5">
+              <span class="px-2 py-0.5 rounded text-[10px] ${c.amount >= 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${c.type}</span>
+            </td>
+            <td class="py-2.5 text-right font-bold ${c.amount >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+              ${c.amount >= 0 ? '+' : ''}$${c.amount.toFixed(2)}
+            </td>
+          </tr>
+        `).join('');
+
+      // Wallet Ledger (Commissions + Withdrawals)
+      const myWithdrawals = appState.withdrawals.filter(w => w.memberId === member.id);
+      const ledgerEntries = [
+        ...myComms.map(c => ({
+          date: c.date,
+          desc: `${c.type} — L${c.level} from ${c.fromMemberId} (${c.orderId})`,
+          status: 'Credited',
+          amount: c.amount
+        })),
+        ...myWithdrawals.map(w => ({
+          date: w.date,
+          desc: `Withdrawal (${w.method} • ${w.account})`,
+          status: w.status,
+          amount: -w.amount
+        }))
+      ];
+
+      const walletBody = document.getElementById('mem-wallet-ledger');
+      walletBody.innerHTML = ledgerEntries.length === 0
+        ? `<tr><td colspan="4" class="py-6 text-center text-slate-400">No wallet transactions yet.</td></tr>`
+        : ledgerEntries.map(item => `
+          <tr>
+            <td class="py-2.5 text-slate-400">${item.date}</td>
+            <td class="py-2.5">${item.desc}</td>
+            <td class="py-2.5">
+              <span class="px-2 py-0.5 rounded text-[10px] ${
+                item.status === 'Credited' || item.status === 'Approved'
+                  ? 'bg-emerald-500/15 text-emerald-400'
+                  : item.status === 'Pending'
+                  ? 'bg-amber-500/15 text-amber-400'
+                  : 'bg-rose-500/15 text-rose-400'
+              }">${item.status}</span>
+            </td>
+            <td class="py-2.5 text-right font-bold ${item.amount >= 0 ? 'text-emerald-400' : 'text-slate-300'}">
+              ${item.amount >= 0 ? '+' : ''}$${item.amount.toFixed(2)}
+            </td>
+          </tr>
+        `).join('');
+
+      // Member Store Grid
+      const storeGrid = document.getElementById('member-products-grid');
+      storeGrid.innerHTML = appState.products.map(p => `
+        <div class="p-4 rounded-2xl bg-slate-100/70 dark:bg-obsidian-950/80 border border-slate-200 dark:border-white/10 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex justify-between text-xs font-mono text-amber-400 mb-1">
+              <span>${p.category}</span>
+              <span>${p.bv} BV</span>
+            </div>
+            <h4 class="font-bold text-sm">${p.name}</h4>
+            <p class="text-xs text-slate-500 mt-1">${p.desc}</p>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-white/10">
+            <span class="font-extrabold font-mono text-lg">$${p.price}</span>
+            <button onclick="memberPlaceOrder('${p.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+              Purchase Product
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderGenealogyTree() {
+      const rootNode = appState.members.find(m => m.id === appState.treeFocusId) || appState.members.find(m => m.id === appState.activeMemberId);
+      if (!rootNode) return;
+
+      const children = appState.members.filter(m => m.parentId === rootNode.id);
+      const slotsHtml = Array.from({ length: 10 }, (_, i) => {
+        const child = children[i];
+        if (child) {
+          const grandChildrenCount = appState.members.filter(m => m.parentId === child.id).length;
+          const isSpillover = child.sponsorId !== rootNode.id;
+          return `
+            <div onclick="focusTreeNode('${child.id}')" class="node-connector cursor-pointer p-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border ${isSpillover ? 'border-amber-500/40' : 'border-emerald-500/40'} text-center transition">
+              <div class="text-[10px] font-mono text-slate-400">Slot #${i + 1}</div>
+              <div class="font-mono font-bold text-xs text-emerald-400 mt-0.5">${child.id}</div>
+              <div class="text-[11px] font-medium truncate mt-0.5">${child.name}</div>
+              <div class="mt-1 inline-block px-1.5 py-0.5 rounded bg-slate-900/70 text-[9px] font-mono text-slate-300">
+                ${grandChildrenCount}/10 Sub
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="node-connector p-2.5 rounded-xl bg-slate-200/50 dark:bg-obsidian-900/60 border border-dashed border-slate-300 dark:border-white/10 text-center opacity-60">
+            <div class="text-[10px] font-mono text-slate-400">Slot #${i + 1}</div>
+            <div class="text-xs font-mono text-slate-500 mt-1">Open</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Available</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('genealogy-tree-canvas').innerHTML = `
+        <div class="min-w-[680px] flex flex-col items-center space-y-4">
+          <div class="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600/25 to-teal-600/25 border border-emerald-500/50 text-center shadow-lg">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-400">Focused Matrix Node (${children.length}/10 Filled)</div>
+            <div class="font-bold text-sm mt-0.5">${rootNode.name} <span class="font-mono text-emerald-400">(${rootNode.id})</span></div>
+            <div class="text-[11px] text-slate-400">Sponsor: ${rootNode.sponsorId} • Parent: ${rootNode.parentId}</div>
+          </div>
+          <div class="w-full h-0.5 bg-emerald-500/30"></div>
+          <div class="grid grid-cols-5 gap-3 w-full">
+            ${slotsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function submitWithdrawalRequest(e) {
+      e.preventDefault();
+      const member = appState.members.find(m => m.id === appState.activeMemberId);
+      const amount = Number(document.getElementById('wd-amount').value);
+      const method = document.getElementById('wd-method').value;
+      const account = document.getElementById('wd-account').value.trim();
+
+      if (!member || amount <= 0) return;
+      if (amount > member.walletBalance) {
+        showToast('Insufficient wallet balance for this withdrawal amount.', 'warning');
+        return;
+      }
+
+      member.walletBalance = Number((member.walletBalance - amount).toFixed(2));
+      const reqId = 'WDR-' + (301 + appState.withdrawals.length);
+      appState.withdrawals.unshift({
+        id: reqId,
+        memberId: member.id,
+        amount,
+        method,
+        account,
+        status: 'Pending',
+        date: new Date().toISOString().slice(0, 10)
+      });
+
+      addAuditLog(member.id, 'Wallet & Payout', `Requested withdrawal ${reqId} for $${amount.toFixed(2)} via ${method}.`);
+      saveState();
+      e.target.reset();
+      renderAll();
+      showToast(`Withdrawal ${reqId} submitted! Switch to Admin Panel to approve.`);
+    }
+
+    function memberPlaceOrder(productId) {
+      const member = appState.members.find(m => m.id === appState.activeMemberId);
+      const product = appState.products.find(p => p.id === productId);
+      if (!member || !product) return;
+
+      const orderId = 'ORD-' + (901 + appState.orders.length);
+      appState.orders.unshift({
+        id: orderId,
+        memberId: member.id,
+        productId: product.id,
+        productName: product.name,
+        amount: product.price,
+        bv: product.bv,
+        status: 'Pending',
+        date: new Date().toISOString().slice(0, 10)
+      });
+
+      addAuditLog(member.id, 'Sales Commerce', `Placed product order ${orderId} (${product.name} - $${product.price}).`);
+      saveState();
+      renderAll();
+      showToast(`Order ${orderId} placed! Verify it in Admin Panel to trigger 10-level commissions.`, 'info');
+    }
+
+    // =========================================================================
+    // ADMIN DASHBOARD RENDER & CONTROLS
+    // =========================================================================
+    function switchAdminTab(tab) {
+      ['sales', 'withdrawals', 'members', 'rules', 'logs'].forEach(t => {
+        const panel = document.getElementById(`atab-${t}`);
+        const btn = document.getElementById(`atab-btn-${t}`);
+        if (t === tab) {
+          panel.classList.remove('hidden');
+          btn.classList.add('bg-emerald-600', 'text-white');
+          btn.classList.remove('glass-card');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('bg-emerald-600', 'text-white');
+          btn.classList.add('glass-card');
+        }
+      });
+      if (tab === 'members') renderMatrixChart();
+    }
+
+    function renderAdminView() {
+      const activeCount = appState.members.filter(m => m.status === 'Active').length;
+      const suspendedCount = appState.members.length - activeCount;
+      const onlineCount = appState.members.filter(m => m.isOnline).length;
+      const totalLoginSessions = appState.members.reduce((s, m) => s + (m.loginCount || 0), 0);
+      const verifiedSales = appState.orders.filter(o => o.status === 'Verified').reduce((s, o) => s + o.amount, 0);
+      const pendingOrdersCount = appState.orders.filter(o => o.status === 'Pending').length;
+      const totalCommissions = appState.commissions.reduce((s, c) => s + c.amount, 0);
+      const pendingWithdrawals = appState.withdrawals.filter(w => w.status === 'Pending');
+      const pendingWdAmount = pendingWithdrawals.reduce((s, w) => s + w.amount, 0);
+
+      document.getElementById('adm-kpi-members').textContent = appState.members.length;
+      document.getElementById('adm-kpi-active').textContent = `${activeCount} Active • ${suspendedCount} Suspended`;
+      document.getElementById('adm-kpi-online').textContent = onlineCount;
+      document.getElementById('adm-kpi-logins').textContent = `${totalLoginSessions} Total Login Sessions`;
+      document.getElementById('adm-kpi-sales').textContent = `$${verifiedSales.toFixed(2)}`;
+      document.getElementById('adm-kpi-pending-orders').textContent = `${pendingOrdersCount} Pending Verification`;
+      document.getElementById('adm-kpi-commissions').textContent = `$${totalCommissions.toFixed(2)}`;
+      document.getElementById('adm-kpi-withdrawals').textContent = `$${pendingWdAmount.toFixed(2)}`;
+      document.getElementById('adm-kpi-wd-count').textContent = `${pendingWithdrawals.length} Requests Awaiting`;
+
+      // Orders Table
+      const ordersBody = document.getElementById('adm-orders-table');
+      ordersBody.innerHTML = appState.orders.map(o => `
+        <tr>
+          <td class="py-2.5 font-bold">${o.id}</td>
+          <td class="py-2.5">${o.memberId}</td>
+          <td class="py-2.5">${o.productName}</td>
+          <td class="py-2.5">$${o.amount} <span class="text-slate-400">(${o.bv} BV)</span></td>
+          <td class="py-2.5">
+            <span class="px-2 py-0.5 rounded text-[10px] ${
+              o.status === 'Verified' ? 'bg-emerald-500/15 text-emerald-400'
+              : o.status === 'Pending' ? 'bg-amber-500/15 text-amber-400'
+              : 'bg-rose-500/15 text-rose-400'
+            }">${o.status}</span>
+          </td>
+          <td class="py-2.5 text-right space-x-1">
+            ${o.status === 'Pending' ? `
+              <button onclick="verifyOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-sans font-semibold">Verify & Pay</button>
+            ` : o.status === 'Verified' ? `
+              <button onclick="refundOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 text-rose-400 text-[11px] font-sans font-semibold">Refund / Clawback</button>
+            ` : `<span class="text-slate-500 text-[11px]">Adjusted</span>`}
+          </td>
+        </tr>
+      `).join('');
+
+      // Admin Products List
+      document.getElementById('adm-products-list').innerHTML = appState.products.map(p => `
+        <div class="p-3 rounded-xl bg-slate-100/70 dark:bg-obsidian-950/70 border border-slate-200 dark:border-white/10 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-xs">${p.name}</div>
+            <div class="text-[11px] font-mono text-slate-400">${p.category} • ${p.bv} BV</div>
+          </div>
+          <div class="font-mono font-bold text-emerald-400">$${p.price}</div>
+        </div>
+      `).join('');
+
+      // Withdrawals Table
+      document.getElementById('adm-withdrawals-table').innerHTML = appState.withdrawals.map(w => `
+        <tr>
+          <td class="py-2.5 font-bold">${w.id}</td>
+          <td class="py-2.5">${w.memberId}</td>
+          <td class="py-2.5">${w.method} <span class="text-slate-400">(${w.account})</span></td>
+          <td class="py-2.5 font-bold">$${w.amount.toFixed(2)}</td>
+          <td class="py-2.5">
+            <span class="px-2 py-0.5 rounded text-[10px] ${
+              w.status === 'Approved' ? 'bg-emerald-500/15 text-emerald-400'
+              : w.status === 'Pending' ? 'bg-amber-500/15 text-amber-400'
+              : 'bg-rose-500/15 text-rose-400'
+            }">${w.status}</span>
+          </td>
+          <td class="py-2.5 text-right space-x-1">
+            ${w.status === 'Pending' ? `
+              <button onclick="processWithdrawal('${w.id}', 'Approved')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-sans font-semibold">Approve</button>
+              <button onclick="processWithdrawal('${w.id}', 'Rejected')" class="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 text-rose-400 text-[11px] font-sans font-semibold">Reject</button>
+            ` : `<span class="text-slate-500 text-[11px]">Settled</span>`}
+          </td>
+        </tr>
+      `).join('');
+
+      // Members Table
+      renderAdminMembers();
+
+      // Commission Rules Inputs
+      const totalPct = appState.commissionRates.reduce((a, b) => a + Number(b), 0);
+      document.getElementById('rules-total-pct').textContent = `Total: ${totalPct}%`;
+      document.getElementById('adm-rules-inputs').innerHTML = appState.commissionRates.map((rate, i) => `
+        <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-obsidian-950 border border-slate-200 dark:border-white/10">
+          <label class="block text-[11px] font-mono text-slate-400 mb-1">Level ${i + 1} (%)</label>
+          <input type="number" min="0" max="50" step="0.5" value="${rate}" data-level-idx="${i}" class="rule-rate-input w-full bg-transparent font-mono font-bold text-sm text-emerald-400 focus:outline-none" />
+        </div>
+      `).join('');
+
+      // Audit Logs
+      document.getElementById('adm-audit-table').innerHTML = appState.auditLogs.map(log => `
+        <tr>
+          <td class="py-2 text-slate-400 whitespace-nowrap">${log.time}</td>
+          <td class="py-2 text-emerald-400 font-semibold">${log.actor}</td>
+          <td class="py-2"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">${log.module}</span></td>
+          <td class="py-2 text-slate-300 font-sans">${log.detail}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAdminMembers() {
+      const q = (document.getElementById('adm-member-search')?.value || '').toLowerCase();
+      const filtered = appState.members.filter(m =>
+        m.id.toLowerCase().includes(q) ||
+        m.name.toLowerCase().includes(q) ||
+        m.email.toLowerCase().includes(q) ||
+        m.sponsorId.toLowerCase().includes(q)
+      );
+
+      document.getElementById('adm-members-table').innerHTML = filtered.slice().reverse().map(m => `
+        <tr>
+          <td class="py-2.5">
+            <div class="font-bold text-emerald-400">${m.id}</div>
+            <div class="font-sans font-semibold text-slate-200">${m.name}</div>
+          </td>
+          <td class="py-2.5">
+            <div class="text-slate-200">${m.email}</div>
+            <div class="text-[11px] text-slate-400">${m.phone || 'N/A'}</div>
+          </td>
+          <td class="py-2.5 text-slate-400">
+            <div>S: ${m.sponsorId}</div>
+            <div class="text-[11px]">P: ${m.parentId}</div>
+          </td>
+          <td class="py-2.5 text-[11px]">
+            <div class="text-slate-400">Reg: ${m.joined}</div>
+            <div class="text-sky-400">Last: ${m.lastLogin || m.joined}</div>
+          </td>
+          <td class="py-2.5 font-bold text-center text-amber-400">${m.loginCount || 1}</td>
+          <td class="py-2.5 space-y-1">
+            <div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] ${m.isOnline ? 'bg-teal-500/20 text-teal-300 border border-teal-500/30' : 'bg-slate-800 text-slate-400'}">
+                <span class="w-1.5 h-1.5 rounded-full ${m.isOnline ? 'bg-teal-400 animate-pulse' : 'bg-slate-500'}"></span>
+                ${m.isOnline ? 'Online' : 'Offline'}
+              </span>
+            </div>
+            <div>
+              <span class="px-2 py-0.5 rounded text-[10px] ${m.status === 'Active' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${m.status}</span>
+            </div>
+          </td>
+          <td class="py-2.5 text-right">
+            <button onclick="toggleMemberStatus('${m.id}')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-obsidian-800 hover:bg-amber-500/20 text-[11px] font-sans font-semibold transition">
+              ${m.status === 'Active' ? 'Suspend' : 'Activate'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function verifyOrder(orderId) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order || order.status !== 'Pending') return;
+
+      order.status = 'Verified';
+      const buyer = appState.members.find(m => m.id === order.memberId);
+      if (buyer) buyer.personalBv = (buyer.personalBv || 0) + order.bv;
+
+      distributeOrderCommissions(order);
+      addAuditLog('ADMIN', 'Sales Verification', `Verified order ${order.id} ($${order.amount}) & distributed 10-level commissions.`);
+      saveState();
+      renderAll();
+      showToast(`Order ${order.id} verified! Upline commissions credited across 10×10 matrix.`);
+    }
+
+    function refundOrder(orderId) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order || order.status !== 'Verified') return;
+
+      order.status = 'Refunded';
+      clawbackOrderCommissions(order);
+      addAuditLog('ADMIN', 'Refund Adjustment', `Refunded order ${order.id} and clawed back upline commissions.`);
+      saveState();
+      renderAll();
+      showToast(`Order ${order.id} refunded & upline ledgers adjusted.`, 'warning');
+    }
+
+    function processWithdrawal(wdId, decision) {
+      const wd = appState.withdrawals.find(w => w.id === wdId);
+      if (!wd || wd.status !== 'Pending') return;
+
+      wd.status = decision;
+      if (decision === 'Rejected') {
+        const member = appState.members.find(m => m.id === wd.memberId);
+        if (member) {
+          member.walletBalance = Number((member.walletBalance + wd.amount).toFixed(2));
+        }
+      }
+
+      addAuditLog('ADMIN', 'Payout Control', `${decision} withdrawal request ${wd.id} ($${wd.amount.toFixed(2)}) for ${wd.memberId}.`);
+      saveState();
+      renderAll();
+      showToast(`Withdrawal ${wd.id} marked as ${decision}.`, decision === 'Approved' ? 'success' : 'warning');
+    }
+
+    function toggleMemberStatus(memberId) {
+      const member = appState.members.find(m => m.id === memberId);
+      if (!member) return;
+      member.status = member.status === 'Active' ? 'Suspended' : 'Active';
+      addAuditLog('ADMIN', 'Account Control', `Changed ${member.id} status to ${member.status}.`);
+      saveState();
+      renderAll();
+      showToast(`${member.id} is now ${member.status}.`, 'info');
+    }
+
+    function saveCommissionRules(e) {
+      e.preventDefault();
+      const inputs = document.querySelectorAll('.rule-rate-input');
+      const updated = [];
+      inputs.forEach(inp => updated.push(Number(inp.value) || 0));
+      appState.commissionRates = updated;
+      addAuditLog('ADMIN', 'Commission Rules', `Updated 10-level commission rates: [${updated.join('%, ')}%].`);
+      saveState();
+      renderAll();
+      showToast('10-Level Commission Configuration saved and active!');
+    }
+
+    function openProductModal() {
+      document.getElementById('product-modal').classList.remove('hidden');
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.add('hidden');
+    }
+
+    function handleAddProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById('prod-title').value.trim();
+      const price = Number(document.getElementById('prod-price').value);
+      const bv = Number(document.getElementById('prod-bv').value);
+      const category = document.getElementById('prod-cat').value.trim();
+
+      const newProd = {
+        id: 'PRD-0' + (appState.products.length + 1),
+        name,
+        category,
+        price,
+        bv,
+        badge: 'New',
+        desc: 'Verified direct-selling catalog item eligible for 10×10 matrix BV distribution.'
+      };
+      appState.products.push(newProd);
+      addAuditLog('ADMIN', 'Catalog', `Added new verified product: ${name} ($${price} / ${bv} BV).`);
+      saveState();
+      closeProductModal();
+      e.target.reset();
+      renderAll();
+      showToast(`Product "${name}" added to catalog!`);
+    }
+
+    function renderMatrixChart() {
+      const ctx = document.getElementById('matrixChart');
+      if (!ctx) return;
+      const levels = getDownlineByLevels('MLM-10001');
+      const counts = levels.map(l => l.length);
+
+      if (matrixChartInstance) matrixChartInstance.destroy();
+      matrixChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10'],
+          datasets: [{
+            label: 'Active Matrix Nodes',
+            data: counts,
+            backgroundColor: '#10B981',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+            x: { ticks: { color: '#94A3B8' }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // MASTER RENDER & BOOTSTRAP
+    // =========================================================================
+    function renderAll() {
+      const authLabel = document.getElementById('header-auth-label');
+      if (authLabel) {
+        if (appState.isMemberAuthenticated && appState.activeMemberId) {
+          authLabel.textContent = `Dashboard (${appState.activeMemberId})`;
+        } else {
+          authLabel.textContent = 'Member Login';
+        }
+      }
+      renderPublicView();
+      renderMemberView();
+      renderAdminView();
+      if (document.getElementById('atab-members') && !document.getElementById('atab-members').classList.contains('hidden')) {
+        renderMatrixChart();
+      }
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const initialView = appState.currentView || 'public';
+      if (initialView === 'admin' && !appState.isAdminAuthenticated) {
+        switchView('public');
+      } else if (initialView === 'member' && !appState.isMemberAuthenticated) {
+        switchView('public');
+      } else {
+        switchView(initialView);
+      }
+    });
+  </script>
+</body>
+</html>
